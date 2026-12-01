@@ -6,7 +6,6 @@ const url = "https://app.imrfc.co.uk/sign-in/confirm?email=jo%40example.com&code
 describe("signInEmail", () => {
   it("has the sign-in link in both the text and a Clubhouse-styled button", () => {
     const email = signInEmail("123456", url);
-    expect(email.subject).toBe("Sign in to IMRFC");
     expect(email.text).toContain(url);
     expect(email.html).toContain(`<a href="${url.replace(/&/g, "&amp;")}"`);
     expect(email.html).toContain(">Sign in</a>");
@@ -18,5 +17,10 @@ describe("signInEmail", () => {
     const email = signInEmail("123456", url);
     expect(email.text).toContain("123456");
     expect(email.html).toContain("123456");
+  });
+
+  // Gmail and iOS spot a code in the subject and offer "Copy code" / autofill without opening the email.
+  it("puts the code first in the subject", () => {
+    expect(signInEmail("123456", url).subject).toBe("123456 is your IMRFC sign-in code");
   });
 });
