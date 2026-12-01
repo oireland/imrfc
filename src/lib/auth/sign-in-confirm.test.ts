@@ -1,22 +1,28 @@
 import { describe, expect, it } from "vitest";
-import { confirmPageUrl, verifyUrlFromConfirmParams } from "./sign-in-confirm";
+import { confirmPageUrl, signInFromConfirmParams } from "./sign-in-confirm";
 
-const verify = "https://app.imrfc.co.uk/api/auth/magic-link/verify?token=abc&callbackURL=%2Fevents%2F1";
+const origin = "https://app.imrfc.co.uk";
+const link = { email: "jo@example.com", code: "123456", next: "/events/1" };
 
 describe("sign-in confirm page", () => {
-  it("points the emailed link at a page on our site, not at the token-consuming verify endpoint", () => {
-    const url = new URL(confirmPageUrl(verify));
-    expect(url.origin).toBe("https://app.imrfc.co.uk");
+  it("points the emailed link at a page on our site, not at an endpoint that spends the code", () => {
+    const url = new URL(confirmPageUrl(origin, link));
+    expect(url.origin).toBe(origin);
     expect(url.pathname).toBe("/sign-in/confirm");
-    expect(url.pathname).not.toContain("/api/");
   });
 
-  it("round-trips back to the verify URL the button goes to", () => {
-    const params = new URL(confirmPageUrl(verify)).searchParams;
-    expect(verifyUrlFromConfirmParams(params)).toBe("/api/auth/magic-link/verify?token=abc&callbackURL=%2Fevents%2F1");
+  it("round-trips the email, code and where to land", () => {
+    const params = new URL(confirmPageUrl(origin, link)).searchParams;
+    expect(signInFromConfirmParams(params)).toEqual(link);
   });
 
-  it("has no verify URL without a token", () => {
-    expect(verifyUrlFromConfirmParams(new URLSearchParams())).toBeNull();
+  it("only lands on a path on this site", () => {
+    const params = new URLSearchParams({ email: "jo@example.com", code: "123456", next: "https://evil.example" });
+    expect(signInFromConfirmParams(params)?.next).toBe("/");
+  });
+
+  it("has nothing to sign in with when the email or code is missing", () => {
+    expect(signInFromConfirmParams(new URLSearchParams({ code: "123456" }))).toBeNull();
+    expect(signInFromConfirmParams(new URLSearchParams({ email: "jo@example.com" }))).toBeNull();
   });
 });

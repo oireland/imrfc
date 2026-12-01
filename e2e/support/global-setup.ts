@@ -15,7 +15,7 @@ export default async function globalSetup() {
   const sql = postgres(TEST_DATABASE_URL, { onnotice: () => {} });
   await migrate(drizzle(sql), { migrationsFolder: "drizzle" });
 
-  // Every spec signs in as this same Admin via magic link (better-auth finds a User
+  // Every spec signs in as this same Admin via the emailed code (better-auth finds a User
   // by email before creating one). Pre-seeding it already onboarded keeps specs that
   // don't care about onboarding from tripping over the onboarding modal.
   const adminEmail = process.env.E2E_ADMIN_EMAIL ?? "irelandoliver4@gmail.com";

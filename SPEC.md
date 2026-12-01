@@ -23,13 +23,13 @@ Imperial Medicals RFC keeps forgetting equipment and keeps asking the same quest
 
 ## Access
 
-- Sign in with **Google** or **magic link** (email).
+- Sign in with **Google** or an **emailed code** (email): the email has a 6-digit code to type into the app and a link that signs in the browser it opens in. The code is what signs in an iPhone home-screen app, which keeps its own cookies apart from Safari. A session lasts 90 days from the last visit.
 - New Users start **Pending** and see only a "Waiting for approval" screen.
 - Admins see a pending-count badge and approve or block from the Admin area. No approval emails in v1.
 - Emails in the `ADMIN_EMAILS` env var become Admin automatically on first sign-in.
 - Profile: name and email (from the sign-in provider; name editable), plus a Preferred Position set during onboarding and an optional Mobile number (see [Contact](#contact)).
 - **Onboarding**: a new User (blank name, or no Preferred Position yet) — or a User with Playing on and no Mobile number — sees a dismissible modal asking for their name, Preferred Position and Mobile number, with a short guide to what each tab does. "Not now" delays it for that browser tab; it reappears next time the app is opened in a new tab or session until completed.
-- Following a link while signed out (e.g. an Event shared in the group chat) goes through sign-in — Google or magic link — and lands back on that page. Only same-site paths are accepted. A new User who lands on "Waiting for approval" goes to Home once approved.
+- Following a link while signed out (e.g. an Event shared in the group chat) goes through sign-in — Google or emailed code — and lands back on that page. Only same-site paths are accepted. A new User who lands on "Waiting for approval" goes to Home once approved.
 - **Roles** are club-wide and cumulative:
 
 | Capability | Member | Committee | Admin |
@@ -371,7 +371,7 @@ Every signed-in screen is checked with axe in light, dark (device) and Dark chos
 | Framework | Next.js (App Router), TypeScript, pnpm |
 | DB | Postgres — Neon (prod), Docker (dev), PGlite (tests) |
 | ORM | Drizzle |
-| Auth | Better Auth: Google, magic link, admin plugin (ban/unban) — see [ADR 0001](docs/adr/0001-better-auth-and-neon-over-supabase.md) |
+| Auth | Better Auth: Google, emailed code (email OTP), admin plugin (ban/unban) — see [ADR 0001](docs/adr/0001-better-auth-and-neon-over-supabase.md) |
 | Email | Pluggable mail sender: Mailpit (dev), console (tests), SMTP from `noreply@imrfc.co.uk` (prod, Resend SMTP). One Announce reaches 50–100 Players, so the production sender's free tier must allow ~300 emails/day |
 | UI | Tailwind, shadcn/ui |
 | Tests | Vitest (unit + integration on PGlite), Playwright (E2E) |

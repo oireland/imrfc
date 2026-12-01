@@ -1,17 +1,22 @@
 import { emailLayout } from "../messaging/email-layout";
 
-/** The magic-link email, in the Clubhouse layout. The link works once, for 5 minutes (Better Auth's default). */
-export function signInEmail(url: string): { subject: string; text: string; html: string } {
+const footnote = "The code and link work once, for the next 10 minutes. If you didn't ask to sign in, ignore this email.";
+
+/**
+ * The sign-in email, in the Clubhouse layout: a code to type into the app, and a link for the browser.
+ * The code is what signs in an iPhone home-screen app, which keeps its own cookies apart from Safari.
+ */
+export function signInEmail(code: string, url: string): { subject: string; text: string; html: string } {
   return {
     subject: "Sign in to IMRFC",
-    text: [`Sign in here: ${url}`, "", "The link works once, for the next 5 minutes. If you didn't ask to sign in, ignore this email."].join("\n"),
+    text: [`Sign in here: ${url}`, "", `Or type this code in the app: ${code}`, "", footnote].join("\n"),
     html: emailLayout({
-      preview: "Your sign-in link for the club app",
+      preview: `Your sign-in code is ${code}`,
       eyebrow: "Sign in",
-      heading: "Here's your link",
-      paragraphs: ["Tap the button to sign in to the club app."],
+      heading: `Your code is ${code}`,
+      paragraphs: ["Type the code in the app, or tap the button to sign in here."],
       button: { label: "Sign in", href: url },
-      footnote: "The link works once, for the next 5 minutes. If you didn't ask to sign in, ignore this email.",
+      footnote,
     }),
   };
 }

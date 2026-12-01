@@ -14,22 +14,34 @@ export async function signIn(page: Page, { email = ADMIN_EMAIL, next = "/" }: { 
   await expect(page).toHaveURL((url) => !url.pathname.startsWith("/api/"));
 }
 
-/**
- * The newest magic link Mailpit has for `email`, sent after `after`. Only for specs about
- * the real sign-in flow; give them their own email so parallel runs can't cross links.
- */
-export async function magicLink(email: string, after: number): Promise<string> {
+/** The text of the newest sign-in email Mailpit has for `email`, sent after `after`. */
+async function signInEmailText(email: string, after: number): Promise<string> {
   for (let i = 0; i < 30; i++) {
     const list = await (await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}&limit=1`)).json();
     const latest = list.messages?.[0];
     if (latest && Date.parse(latest.Created) >= after) {
-      const msg = await (await fetch(`${MAILPIT}/api/v1/message/${latest.ID}`)).json();
-      const match = String(msg.Text).match(/https?:\/\/\S+/);
-      if (match) return match[0];
+      return String((await (await fetch(`${MAILPIT}/api/v1/message/${latest.ID}`)).json()).Text);
     }
     await new Promise((r) => setTimeout(r, 500));
   }
-  throw new Error("No magic link email arrived in Mailpit");
+  throw new Error("No sign-in email arrived in Mailpit");
+}
+
+/**
+ * The link in the newest sign-in email for `email`, sent after `after`. Only for specs about
+ * the real sign-in flow; give them their own email so parallel runs can't cross emails.
+ */
+export async function signInLink(email: string, after: number): Promise<string> {
+  const match = (await signInEmailText(email, after)).match(/https?:\/\/\S+/);
+  if (!match) throw new Error("The sign-in email has no link");
+  return match[0];
+}
+
+/** The code in the newest sign-in email for `email`, sent after `after`. */
+export async function signInCode(email: string, after: number): Promise<string> {
+  const match = (await signInEmailText(email, after)).match(/code in the app: (\d{6})/);
+  if (!match) throw new Error("The sign-in email has no code");
+  return match[1];
 }
 
 /**

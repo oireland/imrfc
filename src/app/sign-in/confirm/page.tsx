@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Crest } from "@/components/crest";
-import { verifyUrlFromConfirmParams } from "@/lib/auth/sign-in-confirm";
+import { signInFromConfirmParams } from "@/lib/auth/sign-in-confirm";
 import { ConfirmButton } from "./confirm-button";
 
 export default async function ConfirmSignInPage({ searchParams }: PageProps<"/sign-in/confirm">) {
@@ -8,7 +8,7 @@ export default async function ConfirmSignInPage({ searchParams }: PageProps<"/si
   for (const [key, value] of Object.entries(await searchParams)) {
     if (typeof value === "string") params.set(key, value);
   }
-  const verifyUrl = verifyUrlFromConfirmParams(params);
+  const signIn = signInFromConfirmParams(params);
   return (
     <div className="flex min-h-[70vh] flex-col items-center justify-center gap-6">
       <Crest />
@@ -17,10 +17,10 @@ export default async function ConfirmSignInPage({ searchParams }: PageProps<"/si
           <h2 className="text-center font-heading text-4xl leading-none">Nearly there</h2>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          {verifyUrl ? (
+          {signIn ? (
             <>
               <p className="text-center text-sm text-muted-foreground">Tap the button to finish signing in.</p>
-              <ConfirmButton verifyUrl={verifyUrl} />
+              <ConfirmButton {...signIn} />
             </>
           ) : (
             <p className="text-center text-sm text-muted-foreground">
