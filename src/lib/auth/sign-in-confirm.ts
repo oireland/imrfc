@@ -1,26 +1,24 @@
-// Mail scanners (Outlook Safe Links, Defender) GET every link in an email, and Better Auth's
-// verify endpoint spends the one-time token on that GET. So the email links to a page that
-// only spends it when the person presses a button — scanners fetch the page but don't press.
+// Mail scanners (Outlook Safe Links, Defender) GET every link in an email. So the emailed link
+// goes to a page that only spends the one-time code when the person presses a button.
 
-/** The emailed link: our /sign-in/confirm page carrying the token and where to land afterwards. */
-export function confirmPageUrl(verifyUrl: string): string {
-  const verify = new URL(verifyUrl);
-  const confirm = new URL("/sign-in/confirm", verify.origin);
-  for (const key of ["token", "callbackURL", "newUserCallbackURL", "errorCallbackURL"]) {
-    const value = verify.searchParams.get(key);
-    if (value) confirm.searchParams.set(key, value);
-  }
+import { safeNextPath } from "./next-path";
+
+/** Header the sign-in form sends with its code request, saying where to land; the emailed link carries it on. */
+export const SIGN_IN_NEXT_HEADER = "x-sign-in-next";
+
+export type EmailedSignIn = { email: string; code: string; next: string };
+
+/** The emailed link: our /sign-in/confirm page carrying the email, code and where to land afterwards. */
+export function confirmPageUrl(origin: string, { email, code, next }: EmailedSignIn): string {
+  const confirm = new URL("/sign-in/confirm", origin);
+  confirm.search = new URLSearchParams({ email, code, next }).toString();
   return confirm.toString();
 }
 
-/** The same-origin verify path the confirm page's button goes to, or null if there's no token. */
-export function verifyUrlFromConfirmParams(params: URLSearchParams): string | null {
-  const token = params.get("token");
-  if (!token) return null;
-  const verify = new URLSearchParams({ token });
-  for (const key of ["callbackURL", "newUserCallbackURL", "errorCallbackURL"]) {
-    const value = params.get(key);
-    if (value) verify.set(key, value);
-  }
-  return `/api/auth/magic-link/verify?${verify}`;
+/** What the confirm page's button signs in with, or null if the link is incomplete. */
+export function signInFromConfirmParams(params: URLSearchParams): EmailedSignIn | null {
+  const email = params.get("email");
+  const code = params.get("code");
+  if (!email || !code) return null;
+  return { email, code, next: safeNextPath(params.get("next")) };
 }

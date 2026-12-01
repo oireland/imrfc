@@ -40,7 +40,7 @@ async function axeReport(page: Page, screen: string): Promise<string | null> {
 }
 
 test.describe("Design pass: every screen is accessible at phone width, light and dark", () => {
-  // Signed-in tests share one Mailpit inbox for magic links; run them one at a
+  // Signed-in tests share one Mailpit inbox for sign-in emails; run them one at a
   // time so a parallel run doesn't race for the same link.
   test.describe.configure({ mode: "serial" });
 

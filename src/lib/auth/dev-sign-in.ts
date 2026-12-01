@@ -1,5 +1,5 @@
 /**
- * Whether `/api/dev/sign-in` may skip Google and magic links: only with DEV_SIGN_IN=1,
+ * Whether `/api/dev/sign-in` may skip Google and emailed codes: only with DEV_SIGN_IN=1,
  * and never in production or on any Vercel deployment.
  */
 export function devSignInEnabled(env: Record<string, string | undefined> = process.env): boolean {

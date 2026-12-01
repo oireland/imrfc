@@ -7,7 +7,7 @@ import { safeNextPath } from "@/lib/auth/next-path";
 
 /**
  * Dev and e2e only: `/api/dev/sign-in?email=…&next=/events` signs in as an existing User
- * without Google or a magic link, so e2e specs can run in parallel. 404 unless DEV_SIGN_IN=1
+ * without Google or an emailed code, so e2e specs can run in parallel. 404 unless DEV_SIGN_IN=1
  * outside production.
  */
 export async function GET(request: NextRequest) {

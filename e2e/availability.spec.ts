@@ -1,15 +1,15 @@
 import { expect, test, type Page } from "@playwright/test";
 import postgres from "postgres";
 import { TEST_DATABASE_URL } from "./support/test-db";
-import { MAILPIT, magicLink, signIn } from "./support/sign-in";
+import { MAILPIT, signInLink, signIn } from "./support/sign-in";
 
-/** The real magic-link flow from the sign-in page, as `email` (its own User, so parallel specs can't cross links). */
+/** The real emailed-link flow from the sign-in page, as `email` (its own User, so parallel specs can't cross links). */
 async function finishSignIn(page: Page, baseURL: string | undefined, email: string) {
   const asked = Date.now() - 1000;
   await page.getByPlaceholder("you@example.com").fill(email);
-  await page.getByRole("button", { name: "Email me a sign-in link" }).click();
-  await expect(page.getByText("Check your email")).toBeVisible();
-  const link = new URL(await magicLink(email, asked));
+  await page.getByRole("button", { name: "Email me a sign-in code" }).click();
+  await expect(page.getByText("We've emailed you a code")).toBeVisible();
+  const link = new URL(await signInLink(email, asked));
   await page.goto(new URL(link.pathname + link.search, baseURL).toString());
   await page.getByRole("button", { name: "Sign in" }).click();
 }

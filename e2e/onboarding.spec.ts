@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import postgres from "postgres";
 import { TEST_DATABASE_URL } from "./support/test-db";
-import { magicLink } from "./support/sign-in";
+import { signInLink } from "./support/sign-in";
 
 test("A new User is asked for their name, position and number, can put it off, and it comes back in a new tab", async ({
   page,
@@ -15,9 +15,9 @@ test("A new User is asked for their name, position and number, can put it off, a
   const asked = Date.now() - 1000;
   await page.goto("/sign-in");
   await page.getByPlaceholder("you@example.com").fill(email);
-  await page.getByRole("button", { name: "Email me a sign-in link" }).click();
-  await expect(page.getByText("Check your email")).toBeVisible();
-  const link = new URL(await magicLink(email, asked));
+  await page.getByRole("button", { name: "Email me a sign-in code" }).click();
+  await expect(page.getByText("We've emailed you a code")).toBeVisible();
+  const link = new URL(await signInLink(email, asked));
   const linkOnThisServer = new URL(link.pathname + link.search, baseURL).toString();
   // A mail scanner (Outlook Safe Links) fetches the link before the person does; that must not spend it.
   expect((await fetch(linkOnThisServer)).status).toBe(200);
