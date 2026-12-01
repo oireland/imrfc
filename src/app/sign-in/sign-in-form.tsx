@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { REGEXP_ONLY_DIGITS } from "input-otp";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { authClient } from "@/lib/auth/auth-client";
@@ -15,6 +17,7 @@ export function SignInForm({ next }: { next: string }) {
   const [sent, setSent] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
 
   const alert = error && (
     <p role="alert" className="text-sm text-destructive">
@@ -25,12 +28,14 @@ export function SignInForm({ next }: { next: string }) {
   if (sent) {
     return (
       <form
+        ref={formRef}
         className="flex flex-col gap-3"
         onSubmit={async (event) => {
           event.preventDefault();
+          if (pending) return;
           setPending(true);
           setError(null);
-          const { error: failure } = await authClient.signIn.emailOtp({ email, otp: code.trim() });
+          const { error: failure } = await authClient.signIn.emailOtp({ email, otp: code });
           if (failure) {
             setError(signInErrorMessage(failure.code ?? "unknown"));
             setPending(false);
@@ -44,15 +49,22 @@ export function SignInForm({ next }: { next: string }) {
         </p>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="code">Code</Label>
-          <Input
+          <InputOTP
             id="code"
             required
-            inputMode="numeric"
-            autoComplete="one-time-code"
             maxLength={6}
+            pattern={REGEXP_ONLY_DIGITS}
+            autoComplete="one-time-code"
             value={code}
-            onChange={(event) => setCode(event.target.value)}
-          />
+            onChange={setCode}
+            onComplete={() => formRef.current?.requestSubmit()}
+          >
+            <InputOTPGroup>
+              {[0, 1, 2, 3, 4, 5].map((index) => (
+                <InputOTPSlot key={index} index={index} className="size-11 text-lg" />
+              ))}
+            </InputOTPGroup>
+          </InputOTP>
         </div>
         {alert}
         <Button type="submit" className="w-full" disabled={pending}>

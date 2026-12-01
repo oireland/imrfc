@@ -8,7 +8,7 @@ const footnote = "The code and link work once, for the next 10 minutes. If you d
  */
 export function signInEmail(code: string, url: string): { subject: string; text: string; html: string } {
   return {
-    subject: "Sign in to IMRFC",
+    subject: `${code} is your IMRFC sign-in code`,
     text: [`Sign in here: ${url}`, "", `Or type this code in the app: ${code}`, "", footnote].join("\n"),
     html: emailLayout({
       preview: `Your sign-in code is ${code}`,
