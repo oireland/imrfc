@@ -18,7 +18,7 @@ describe("buildSheet", () => {
       date: "Sat 4 Oct",
       fields,
       shirts: [
-        { shirt: 9, name: "Sam Patel", roles: [] },
+        { shirt: 9, userId: "sam", name: "Sam Patel", roles: [] },
         { shirt: 1, name: "Tom Hale", roles: ["KD", "C"] },
       ],
     });
@@ -26,8 +26,8 @@ describe("buildSheet", () => {
     expect(sheet.title).toBe("IMRFC 1st XV vs Barts");
     expect(sheet.date).toBe("Sat 4 Oct");
     expect(sheet.rows).toEqual([
-      { shirt: 1, name: "Tom Hale", roles: "C, KD" },
-      { shirt: 9, name: "Sam Patel", roles: "" },
+      { shirt: 1, userId: null, name: "Tom Hale", roles: "C, KD", caps: null },
+      { shirt: 9, userId: "sam", name: "Sam Patel", roles: "", caps: null },
     ]);
   });
 

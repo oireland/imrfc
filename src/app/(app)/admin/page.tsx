@@ -14,6 +14,9 @@ const LINKS = [
   { href: "/admin/users", label: "Users" },
 ] as const;
 
+/** Admin-only sections. */
+const ADMIN_LINKS = [{ href: "/admin/caps", label: "1st XV caps" }] as const;
+
 export default async function AdminPage() {
   const user = await requireCommittee();
 
@@ -23,7 +26,7 @@ export default async function AdminPage() {
     <div className="flex flex-col gap-4">
       <h2 className="font-heading text-[40px] leading-none tracking-tight">Admin</h2>
       <Card className="gap-0 divide-y divide-border py-0">
-        {LINKS.map(({ href, label }) => (
+        {[...LINKS, ...(canManageUsers(user.role) ? ADMIN_LINKS : [])].map(({ href, label }) => (
           <Link
             key={href}
             href={href}

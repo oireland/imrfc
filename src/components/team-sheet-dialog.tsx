@@ -56,7 +56,10 @@ export function TeamSheetDialog({ eventId, layout }: { eventId: string; layout: 
                     {section.rows.map((r) => (
                       <tr key={r.shirt} className="border-b border-border">
                         <td className="py-1">{r.shirt}</td>
-                        <td>{r.name}</td>
+                        <td>
+                          {r.name}
+                          {r.caps && <sup className="ml-0.5 text-[10px] text-muted-foreground">{r.caps}</sup>}
+                        </td>
                         <td>{r.roles}</td>
                       </tr>
                     ))}

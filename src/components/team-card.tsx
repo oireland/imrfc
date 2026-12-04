@@ -42,7 +42,10 @@ export function TeamCard({ card }: { card: Card }) {
               {section.rows.map((row) => (
                 <li key={row.shirt} className="flex items-baseline gap-3 py-1.5">
                   <span className="w-6 text-center font-heading text-lg leading-none">{row.shirt}</span>
-                  <span className="flex-1 font-semibold">{row.name}</span>
+                  <span className="flex-1 font-semibold">
+                    {row.name}
+                    {row.caps && <sup className="ml-0.5 text-[10px] text-muted-foreground">{row.caps}</sup>}
+                  </span>
                   {row.roles && <span className="text-xs text-muted-foreground">{row.roles}</span>}
                 </li>
               ))}

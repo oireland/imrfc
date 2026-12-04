@@ -393,7 +393,7 @@ Every signed-in screen is checked with axe in light, dark (device) and Dark chos
 
 Code is organised **by feature**, not by layer. Each feature owns its domain rules in plain TypeScript, independent of Next.js, which makes them testable in isolation and lets new features attach without editing existing ones. See [ADR 0002](docs/adr/0002-feature-modules.md).
 
-Features: `users` (access, roles, blocking), `account-deletion`, `onboarding`, `stores`, `equipment` (units, whereabouts, moves), `events` (events, series, teams), `checklists`, `duties` (duties, confirm, clashes, summary), `calendar-feed`, `push`, `players` (Playing, Positions, time Away), `availability` (replies, Announce, Nudge, chase message, Messaged), `contact` (Mobile numbers, WhatsApp links), `selection` (Selection board, Team Sheets, Notify the team), `injuries` (Injuries, Fitness, Concussion timeline, Physio Message).
+Features: `users` (access, roles, blocking), `account-deletion`, `onboarding`, `stores`, `equipment` (units, whereabouts, moves), `events` (events, series, teams), `checklists`, `duties` (duties, confirm, clashes, summary), `calendar-feed`, `push`, `players` (Playing, Positions, time Away), `availability` (replies, Announce, Nudge, chase message, Messaged), `contact` (Mobile numbers, WhatsApp links), `selection` (Selection board, Team Sheets, Notify the team), `injuries` (Injuries, Fitness, Concussion timeline, Physio Message), `caps` (Starting caps, Cut-off date, Didn't play, 1st XV caps on Profile, the Player page and Team Sheets).
 
 ## Out of scope for v1
 

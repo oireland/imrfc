@@ -15,6 +15,7 @@ import { InjuriesCard } from "@/components/injuries-card";
 import { PositionsPicker } from "@/components/positions-picker";
 import { displayName, setName, type RugbyPosition } from "@/features/users";
 import { listInjuries } from "@/features/injuries";
+import { capsToday } from "@/features/caps";
 import { listAway } from "@/features/players";
 import { londonDay } from "@/lib/time/london";
 import { getMobileNumber } from "@/features/contact";
@@ -32,13 +33,14 @@ import { injuryItems } from "../injury-items";
 export default async function ProfilePage() {
   const user = await requireApprovedUser();
   const today = londonDay();
-  const [mobileNumber, token, awayPeriods, injuries, eventOptions, requestHeaders] = await Promise.all([
+  const [mobileNumber, token, awayPeriods, injuries, eventOptions, requestHeaders, caps] = await Promise.all([
     getMobileNumber(db, user, user.id),
     getFeedToken(db, user.id),
     listAway(db, user, user.id, today),
     listInjuries(db, user, user.id, today),
     recentEventOptions(),
     headers(),
+    capsToday(db, user.id),
   ]);
   const away = awayItems(awayPeriods, user.id);
   const host = requestHeaders.get("host");
@@ -116,6 +118,7 @@ export default async function ProfilePage() {
           <h3 className="font-heading text-[22px] leading-tight">Playing</h3>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
+          <p className="text-sm">1st XV caps: {caps}</p>
           <PositionsPicker
             initialPreferred={user.preferredPosition as RugbyPosition | null}
             initialOther={user.otherPositions as RugbyPosition[]}

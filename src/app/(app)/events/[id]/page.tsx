@@ -63,6 +63,7 @@ import {
 } from "@/features/events";
 import { deleteAvailabilityForEvent, takesReplies } from "@/features/availability";
 import { deleteSelectionForEvent, getTeamCard, listPickedPlayerIds } from "@/features/selection";
+import { deleteCapsForEvent, withCaps } from "@/features/caps";
 import { formatPhysioList, listPhysioNeeds } from "@/features/injuries";
 import { listStores, type Store } from "@/features/stores";
 import { canDeleteEvent, displayName, isCommitteeOrAbove, listKnownUsers } from "@/features/users";
@@ -99,7 +100,7 @@ export default async function EventDetailPage({ params }: PageProps<"/events/[id
     listPlanWarnings(db, new Date(), { eventId: id }),
     committee ? listVenues(db) : [],
     committee ? teamsForRequest() : [],
-    getTeamCard(db, id, { id: user.id, committee }),
+    getTeamCard(db, id, { id: user.id, committee }).then(async (card) => card && { ...card, layout: await withCaps(db, id, card.layout) }),
   ]);
   if (!eventDetails) notFound();
   const seriesId = eventDetails.seriesId;
@@ -130,6 +131,7 @@ export default async function EventDetailPage({ params }: PageProps<"/events/[id
     await db.transaction(async (tx) => {
       await deleteDuties(tx, id);
       await deleteSelectionForEvent(tx, id);
+      await deleteCapsForEvent(tx, id);
       await deleteAvailabilityForEvent(tx, id);
       await clearChecklist(tx, { scope: "event", scopeId: id });
       await deleteEvent(tx, id);

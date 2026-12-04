@@ -3,6 +3,7 @@ import { db } from "@/db/client";
 import { BackLink } from "@/components/back-link";
 import { SelectionBoard } from "@/components/selection-board";
 import { getEvent } from "@/features/events";
+import { withCaps } from "@/features/caps";
 import { getBoard, getNaming, getTeamSheet } from "@/features/selection";
 import { displayName } from "@/features/users";
 import { requireApprovedUser, viewerOf } from "@/lib/auth/session";
@@ -20,7 +21,9 @@ export default async function SelectionPage({ params }: PageProps<"/events/[id]/
     board.pitches.map(async (p) => [p.eventId, await getTeamSheet(db, p.eventId, viewer, now, board), await getNaming(db, p.eventId, viewer, now, board)] as const),
   );
   const namings = Object.fromEntries(sheets.map(([eventId, , naming]) => [eventId, naming]));
-  const layouts = Object.fromEntries(sheets.map(([eventId, sheet]) => [eventId, sheet?.layout ?? null]));
+  const layouts = Object.fromEntries(
+    await Promise.all(sheets.map(async ([eventId, sheet]) => [eventId, sheet ? await withCaps(db, eventId, sheet.layout) : null] as const)),
+  );
 
   return (
     <div className="flex flex-col gap-4">

@@ -109,8 +109,8 @@ describe("setRoles", () => {
 
     const sheet = (await getTeamSheet(db, eventId, tom, now))!;
     expect(sheet.layout.rows).toEqual([
-      { shirt: 1, name: "Sam Patel", roles: "C, KD" },
-      { shirt: 20, name: "Dev Ringer", roles: "LM" },
+      { shirt: 1, userId: "sam", name: "Sam Patel", roles: "C, KD", caps: null },
+      { shirt: 20, userId: null, name: "Dev Ringer", roles: "LM", caps: null },
     ]);
   });
 
@@ -140,10 +140,10 @@ describe("setRoles", () => {
     await setRoles(db, { eventId, shirt: 1, roles: ["C"], viewer: tom }, now);
 
     await swapShirts(db, { from: { eventId, shirt: 1 }, to: { eventId, shirt: 2 }, viewer: tom }, now);
-    expect((await getTeamSheet(db, eventId, tom, now))!.layout.rows).toEqual([{ shirt: 2, name: "Sam Patel", roles: "C" }]);
+    expect((await getTeamSheet(db, eventId, tom, now))!.layout.rows).toEqual([{ shirt: 2, userId: "sam", name: "Sam Patel", roles: "C", caps: null }]);
 
     await pickPlayer(db, { eventId, shirt: 2, userId: "jo", viewer: tom }, now);
-    expect((await getTeamSheet(db, eventId, tom, now))!.layout.rows).toEqual([{ shirt: 2, name: "Jo King", roles: "" }]);
+    expect((await getTeamSheet(db, eventId, tom, now))!.layout.rows).toEqual([{ shirt: 2, userId: "jo", name: "Jo King", roles: "", caps: null }]);
   });
 });
 

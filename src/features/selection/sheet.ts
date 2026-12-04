@@ -30,7 +30,15 @@ export type SheetFields = {
   postMatchActivity: string;
 };
 
-type SheetRow = { shirt: number; name: string; roles: string };
+export type SheetRow = {
+  shirt: number;
+  /** The Player on the Shirt; null for a Guest. */
+  userId: string | null;
+  name: string;
+  roles: string;
+  /** 1st XV caps after this game ("12", or "D" for a debut), printed in superscript; the `caps` feature fills it in. */
+  caps: string | null;
+};
 
 export type SheetLayout = {
   title: string;
@@ -56,12 +64,12 @@ const DETAILS: [label: string, field: keyof SheetFields][] = [
 export function buildSheet(input: {
   date: string;
   fields: SheetFields;
-  shirts: { shirt: number; name: string; roles: Role[] }[];
+  shirts: { shirt: number; userId?: string | null; name: string; roles: Role[] }[];
 }): SheetLayout {
   const { fields } = input;
   const rows = [...input.shirts]
     .sort((a, b) => a.shirt - b.shirt)
-    .map((s) => ({ shirt: s.shirt, name: s.name, roles: rolesText(s.roles) }));
+    .map((s) => ({ shirt: s.shirt, userId: s.userId ?? null, name: s.name, roles: rolesText(s.roles), caps: null }));
   return {
     title: fields.title,
     date: input.date,
@@ -77,6 +85,7 @@ export function buildSheet(input: {
 
 export type SheetPerson = {
   shirt: number;
+  userId?: string | null;
   name: string;
   guest: boolean;
   availability: "available" | "not_available" | "no_reply";
