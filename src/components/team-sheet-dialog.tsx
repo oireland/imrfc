@@ -4,8 +4,9 @@ import { useState } from "react";
 import { Download, FileText } from "lucide-react";
 import type { SheetLayout } from "@/features/selection";
 import { BottomSheet } from "@/components/bottom-sheet";
+import { ShareImageButton } from "@/components/share-image-button";
 
-/** The full lineup as it would print, in a popup, with the PDF to export. */
+/** The full lineup as it would print, in a popup, with the image to share and the PDF to export. */
 export function TeamSheetDialog({ eventId, layout }: { eventId: string; layout: SheetLayout }) {
   const [open, setOpen] = useState(false);
 
@@ -70,9 +71,10 @@ export function TeamSheetDialog({ eventId, layout }: { eventId: string; layout: 
               <p className="text-sm text-muted-foreground">Nobody picked yet.</p>
             )}
             <p className="text-xs text-muted-foreground">{layout.legend}</p>
+            <ShareImageButton href={`/events/${eventId}/team-sheet/image`} title={layout.title} />
             <a
               href={`/events/${eventId}/team-sheet/pdf`}
-              className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-primary text-base font-semibold text-primary-foreground"
+              className="flex h-11 items-center justify-center gap-2 rounded-2xl border border-border text-sm font-semibold"
             >
               <Download className="size-4" aria-hidden="true" />
               Export to PDF
