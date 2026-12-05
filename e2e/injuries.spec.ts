@@ -47,7 +47,7 @@ test("Committee report an injury for a Player and find them with the Injured fil
   await page.getByRole("button", { name: "Report an injury" }).click();
   await page.getByRole("button", { name: "Ankle" }).click();
   await page.getByRole("button", { name: "Not sure yet" }).click();
-  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByText("Injury saved")).toBeVisible();
 
   await page.goto(`/players?q=${encodeURIComponent(name)}`);
