@@ -13,15 +13,27 @@ import { listEquipmentUnits } from "@/features/equipment";
 import { getMobileNumber, whatsappLink } from "@/features/contact";
 import { listInjuries, STATUS_LABEL, worstFitness, type OpenStatus } from "@/features/injuries";
 import { getPlayer, listAway } from "@/features/players";
+import { getPlayerCaps } from "@/features/caps";
+import { ProfileNameField } from "@/components/profile-name-field";
+import { ResultForm } from "@/components/result-form";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { londonDay } from "@/lib/time/london";
-import { formatWhen } from "@/lib/time/format-time";
-import type { RugbyPosition } from "@/features/users";
+import { formatDay, formatWhen } from "@/lib/time/format-time";
+import { canManageUsers, type RugbyPosition } from "@/features/users";
 import { buttonVariants } from "@/components/ui/button";
 import { requireCommittee } from "@/lib/auth/session";
 import { addAwayAction, editAwayAction, imBackAction, removeAwayAction } from "../../away-actions";
 import { awayItems } from "../../away-items";
 import { recentEventOptions } from "../../injury-events";
-import { saveMobileNumberAction, savePositionsAction, togglePlayingAction } from "../../player-actions";
+import {
+  didntPlayAction,
+  renamePlayerAction,
+  saveCapsTotalAction,
+  saveMobileNumberAction,
+  savePositionsAction,
+  togglePlayingAction,
+} from "../../player-actions";
 import { clearInjuryAction, logByMistakeAction, reportInjuryAction, updateInjuryAction } from "../../injury-actions";
 import { injuryItems } from "../../injury-items";
 
@@ -30,7 +42,8 @@ export default async function PlayerPage({ params }: PageProps<"/players/[id]">)
 
   const { id } = await params;
   const today = londonDay();
-  const [player, equipmentUnits, availability, mobileNumber, awayListing, injuries, eventOptions] = await Promise.all([
+  const admin = canManageUsers(user.role);
+  const [player, equipmentUnits, availability, mobileNumber, awayListing, injuries, eventOptions, caps] = await Promise.all([
     getPlayer(db, id),
     listEquipmentUnits(db, { includeRetired: true }),
     getSeasonRecord(db, id),
@@ -38,6 +51,7 @@ export default async function PlayerPage({ params }: PageProps<"/players/[id]">)
     listAway(db, user, id, today),
     listInjuries(db, user, id, today),
     recentEventOptions(),
+    getPlayerCaps(db, user, id),
   ]);
   if (!player) redirect("/players");
 
@@ -60,6 +74,72 @@ export default async function PlayerPage({ params }: PageProps<"/players/[id]">)
           <StatusPill status={fitness === "fit" ? "cleared" : fitness}>{STATUS_LABEL[fitness]}</StatusPill>
         </div>
       </div>
+
+      {admin && (
+        <Card>
+          <CardContent>
+            <ProfileNameField id="player-name" label="Name" initialName={player.name} save={renamePlayerAction.bind(null, id)} />
+          </CardContent>
+        </Card>
+      )}
+
+      <Card>
+        <CardHeader>
+          <h3 className="font-heading text-[22px] leading-tight">1st XV caps: {caps.total}</h3>
+        </CardHeader>
+        {(admin || caps.log.length > 0) && (
+          <CardContent className="flex flex-col gap-4">
+            {admin && (
+              <ResultForm key={caps.total} action={saveCapsTotalAction.bind(null, id)} successMessage="Caps saved" className="flex flex-col gap-2">
+                <Label htmlFor="caps-total">Change the total</Label>
+                <Input id="caps-total" name="total" inputMode="numeric" pattern="[0-9]*" maxLength={3} defaultValue={caps.total} />
+                <Input name="note" aria-label="Why (optional)" placeholder="Why? (optional)" maxLength={200} />
+                <SubmitButton variant="outline" className="self-start">
+                  Save caps
+                </SubmitButton>
+              </ResultForm>
+            )}
+            {admin && caps.games.length > 0 && (
+              <div className="flex flex-col gap-1.5">
+                <p className="text-sm font-medium text-muted-foreground">1st XV games counted</p>
+                <ul className="flex flex-col divide-y divide-border">
+                  {caps.games.map((g) => (
+                    <li key={g.eventId} className="flex items-center justify-between gap-2 py-1.5 text-sm">
+                      <span className={g.didntPlay ? "text-muted-foreground line-through" : undefined}>
+                        {g.title}, {formatDay(g.start)}
+                      </span>
+                      <ResultForm action={didntPlayAction.bind(null, id)}>
+                        <input type="hidden" name="eventId" value={g.eventId} />
+                        <input type="hidden" name="didntPlay" value={(!g.didntPlay).toString()} />
+                        <SubmitButton variant={g.didntPlay ? "default" : "outline"} size="sm" aria-pressed={g.didntPlay}>
+                          Didn&rsquo;t play
+                        </SubmitButton>
+                      </ResultForm>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {caps.log.length > 0 && (
+              <div className="flex flex-col gap-1.5">
+                <p className="text-sm font-medium text-muted-foreground">Changes</p>
+                <ul className="flex flex-col gap-1.5 text-sm">
+                  {caps.log.map((e, i) => (
+                    <li key={i}>
+                      {e.oldTotal} → {e.newTotal} · {e.what}
+                      {e.note && ` — “${e.note}”`}
+                      <span className="text-muted-foreground">
+                        {" "}
+                        · {e.by}, {formatDay(e.at)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </CardContent>
+        )}
+      </Card>
 
       <Card>
         <CardHeader>

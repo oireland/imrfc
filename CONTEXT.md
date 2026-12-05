@@ -47,6 +47,19 @@ _Avoid_: Unavailable (too close to Not available), leave, absence
 Where a Player plays, from a fixed list of specific positions (Loosehead Prop (1) … Fullback (15)). Each Player has one **Preferred Position** and any number of **Other Positions**.
 _Avoid_: Role (that is a permission level)
 
+**Cap**:
+One 1st XV Match a Player was picked for: any filled Shirt (bench included) on a Match for the Team named "1st XV" that starts after the Cut-off date, isn't Cancelled and isn't marked Didn't play. A Player's **1st XV caps** are their Starting caps plus their Caps. Guests never get Caps.
+_Avoid_: Appearance, game count
+
+**Starting caps**:
+A Player's 1st XV caps up to the Cut-off date, entered by an Admin (from the club's spreadsheet). Blank counts as 0.
+
+**Cut-off date**:
+The one club-wide date up to which Starting caps count every 1st XV game; Matches on or before it are never counted as Caps and get no number on the Team Sheet.
+
+**Didn't play**:
+An Admin's mark that a Player picked for a 1st XV Match didn't get on, so that Match is not a Cap for them.
+
 **Injury**:
 Something a Player has hurt, reported by them or by Committee, with a body area, description, the date it happened and an Injury Status. Kept as history once Cleared; one entered in error is Logged by mistake, never deleted.
 _Avoid_: Knock, niggle
@@ -141,7 +154,7 @@ A name typed onto a Shirt for someone who isn't a User. Belongs to that one Sele
 _Avoid_: Ringer, external player
 
 **Team Sheet**:
-The club's pre-match document made from a Selection: the Match's details, then each filled Shirt with its name and Match Day Roles. Downloaded as a PDF.
+The club's pre-match document made from a Selection: the Match's details, then each filled Shirt with its name, Match Day Roles and, for the 1st XV, the Player's 1st XV caps after this game (D for a debut). Shared as an image, or downloaded as a PDF.
 _Avoid_: Teamsheet, lineup
 
 **Match Day Role**:

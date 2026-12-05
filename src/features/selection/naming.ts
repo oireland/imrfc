@@ -277,7 +277,7 @@ export async function getTeamCard(db: Db, eventId: string, viewer: Viewer, now: 
     layout: buildSheet({
       date: formatDay(settled.event.start),
       fields: settled.fields,
-      shirts: slots.map((s) => ({ shirt: s.shirt, name: s.userId ? name(s.userId) : s.guestName!, roles: ROLES.filter((r) => s.roles.includes(r)) as Role[] })),
+      shirts: slots.map((s) => ({ shirt: s.shirt, userId: s.userId, name: s.userId ? name(s.userId) : s.guestName!, roles: ROLES.filter((r) => s.roles.includes(r)) as Role[] })),
     }),
     mine: slots.find((s) => s.userId === viewer.id)?.shirt ?? null,
   };

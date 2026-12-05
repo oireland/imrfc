@@ -127,6 +127,7 @@ Lets Committee see at a glance who is fit, helps Players keep track of their own
 
 ### Players
 
+- An Admin can change any Player's name from the Player page (not logged).
 - Every approved User is a **Player** unless **Playing** is switched off, by themselves (Profile) or by Committee (the Player's page).
 - **Positions**: one **Preferred Position** and any number of **Other Positions**, from: Loosehead Prop (1), Hooker (2), Tighthead Prop (3), Lock (4/5), Blindside Flanker (6), Openside Flanker (7), Number 8 (8), Scrum-half (9), Fly-half (10), Inside Centre (12), Outside Centre (13), Wing (11/14), Fullback (15). Set by the Player; Committee can change them.
 
@@ -182,6 +183,17 @@ Follows the RFU HEADCASE *Graduated Return to Activity & Sport* (GRAS) programme
 
 - Lists only open Injuries with Needs physio ticked (so never Out, Cleared or logged by mistake), each with where it hurts and the note on what they need. On a Match it is limited to the Players picked on its Selection board (Guests have no Injuries); from the Players page it covers the whole club and is headed with today's date. A Match with nobody picked yet has no button.
 - Shown as a preview with a Copy button, in the same card as any copied message. Text only for now; a PDF could follow.
+
+### 1st XV caps
+
+Built as the `caps` feature.
+
+- A Player's **1st XV caps** = their **Starting caps** + every 1st XV Match (Team named exactly "1st XV") they were picked for — any filled Shirt, bench included — that starts after the **Cut-off date**, isn't Cancelled and isn't marked **Didn't play**. Worked out when asked, never stored as a running total; no scheduled job.
+- A Match counts from the day after its date (London) on Profile and the Player page.
+- **Admin → 1st XV caps** (Admin only): the Cut-off date ("Moving this changes everyone's caps"), and a number box (whole number 0–999, blank is 0) for every Player, Not playing in a collapsed section.
+- **Profile** and the **Player page** show "1st XV caps: 12". On the Player page an Admin can change the total (this sets Starting caps so the total comes out as typed) and sees the 1st XV games counted, each with a **Didn't play** toggle.
+- Every change (Starting caps from either screen, Didn't play on or off) is logged with who, when, old → new total and an optional note; Committee and Admin see the log on the Player page.
+- **Team Sheet** (1st XV Matches after the Cut-off date only): each Player's caps *after* this game in superscript beside their name — Starting caps + Caps from Matches starting before this one, + 1 — or **D** when this is their first. Earlier Matches still to be played count as though played. Old sheets show the number as of that game; Guests get nothing.
 
 ### Who sees what
 
@@ -288,7 +300,7 @@ Lets Committee pick each Match's team on a shared board, turn it into the club's
 
 ### Team Sheet
 
-- The club's pre-match sheet, made from a Match's Selection, with a live preview beside the fields (below them on a phone) and a **PDF** download generated in code (`@react-pdf/renderer`, so it runs on Vercel's free plan with no browser on the server). Layout as the handover's example: the details in a header, then one row per filled Shirt (number, name, Match Day Roles); empty Shirts don't print.
+- The club's pre-match sheet, made from a Match's Selection, with a live preview beside the fields (below them on a phone) an **Image** (PNG, via `next/og` `ImageResponse`) as the main way to get it out — on a phone it opens the share sheet with the image attached (Web Share API) so it goes straight into the chat, elsewhere it downloads — and a **PDF** download as well (`@react-pdf/renderer`). Both are generated in code so they run on Vercel's free plan with no browser on the server. Layout as the handover's example: the details in a header, then one row per filled Shirt (number, name with 1st XV caps in superscript for the 1st XV, Match Day Roles); empty Shirts don't print. The Team card on Event detail shows the caps too.
 - **From the Event**, overridable on the sheet only (never written back to the Event): title ("IMRFC 1st XV vs Imperial 2nd XV"), Kick-off, Meet (from Meet Time / Travel Meet Time, free text so it can say "8.30am coach from SK or 8.45am coach from Hammersmith") and Location (the Venue). Kick-off keeps following the Event unless overridden.
 - A free-text **Schedule** line ("Changing Rooms 10.15am, Warmup 10.30am").
 - **Travel Attire, Warm Up Attire and Post Match Activity** are stored on each Match, entered when the Match is created or edited, alongside the Schedule. There are no per-Team defaults and no selection message.
@@ -336,7 +348,7 @@ push notifications — no paid service, using the Web Push standard (see [ADR 00
 - **Home**: "Can you make it?" for announced Events I haven't replied to, "You're playing" for a named team I'm in, my Duties (upcoming, soonest first), next few Events, Equipment Units I Hold, a card for each of my open Injuries ("Hamstring — out since 21 Sep · Update", or "Still expecting 12 Oct?" once that has passed), and an Away card while I am Away ("You're away until 3 Nov · I'm back"). These health cards are only ever my own (nobody else's Injuries or Away appear on Home, Committee included; they use the Players tab and push). They sit in one **stack**: collapsed it shows the top card with two card edges behind it and a "+2 more" badge; tapping the top card opens them all, and "Show less" folds them back. Order, most urgent first: an Injury with a passed Expected Return ("Still expecting…?"), then Out, Training only, Playing through it, then the Away card (current period only; a future one stays on Profile until it starts). Cleared and Logged by mistake Injuries leave Home.
 - **Events**: Upcoming (the Calendar / Agenda view with an All · Training · Matches · Socials filter; the Agenda lists every upcoming Event) and Past events, plus CSV import → Event detail (details, the **Team** card once a Match's team is named, maps link, Share, **Availability** for Training and Matches, Clashes, **Who's bringing what**). Who's bringing what has one row per Equipment Unit on the Checklist with its Whereabouts, a Bring slot and a Take back slot (who, done or not, gold for yours, "Needs someone" within 48h) and its heads-ups. Tapping a slot opens a sheet with only the actions the viewer may take (claim, mark as done, hand on / give it to someone from a tap-a-name list, where it goes back to, take someone off).
 - **Equipment**: grouped by Whereabouts → Equipment Unit detail (Whereabouts, Condition Note, upcoming Duties, Movement Log, "I've got it", then "give it to someone" and "put it away in [Store]" below it).
-- **Admin** (Committee/Admin sections as permitted): Pending Users, Users & Roles, Stores, Equipment Units, Event Types & Default Checklists, Series.
+- **Admin** (Committee/Admin sections as permitted): Pending Users, Users & Roles, 1st XV caps, Stores, Equipment Units, Event Types & Default Checklists, Series.
 - **Players** (Committee): a summary line ("3 out · 1 training only · 2 playing through it · 2 away", non-zero parts only), name search that updates as you type (debounced, no Enter needed), a Position filter (Preferred or Other Position), **Injured** and **Away** filter chips, a small **New** dot on anyone with an Injury or Away added or changed in the last 48 hours, Players alphabetical by name by default (position order, by Preferred Position, as an alternative sort) each with their Fitness, main Injury ("Out · ankle (+1)"), check-in flag and, if Away, "Away until 3 Nov" (or "from 20 Dec"; Away Players stay in their place in the list, not under Not playing), then a collapsed **Not playing** section. "Copy for physio" button.
 - **Player page** (Committee): name, Preferred and Other Positions, Playing switch; Fitness and open Injuries (with the Concussion timeline); Injury history; time Away (current, future and past); Duties — upcoming, this season's count (1 Sep–31 Aug: "12 done · 2 never confirmed", Cancelled Events left out) and the last 5 past Duties, each done or never confirmed; this season's Availability record. Actions: report an Injury, update status, add time Away on their behalf, edit Positions.
 - **Profile**: name, a **Playing** section (Playing switch, Positions, my open Injuries and history with the same Concussion timeline, my time Away (add, edit, I'm back, past periods), report an Injury, the privacy line), Calendar Feed URL (copy/reset), a **Notifications** toggle (see [Notifications](#notifications)), sign out.
@@ -381,7 +393,7 @@ Every signed-in screen is checked with axe in light, dark (device) and Dark chos
 
 Code is organised **by feature**, not by layer. Each feature owns its domain rules in plain TypeScript, independent of Next.js, which makes them testable in isolation and lets new features attach without editing existing ones. See [ADR 0002](docs/adr/0002-feature-modules.md).
 
-Features: `users` (access, roles, blocking), `account-deletion`, `onboarding`, `stores`, `equipment` (units, whereabouts, moves), `events` (events, series, teams), `checklists`, `duties` (duties, confirm, clashes, summary), `calendar-feed`, `push`, `players` (Playing, Positions, time Away), `availability` (replies, Announce, Nudge, chase message, Messaged), `contact` (Mobile numbers, WhatsApp links), `selection` (Selection board, Team Sheets, Notify the team), `injuries` (Injuries, Fitness, Concussion timeline, Physio Message).
+Features: `users` (access, roles, blocking), `account-deletion`, `onboarding`, `stores`, `equipment` (units, whereabouts, moves), `events` (events, series, teams), `checklists`, `duties` (duties, confirm, clashes, summary), `calendar-feed`, `push`, `players` (Playing, Positions, time Away), `availability` (replies, Announce, Nudge, chase message, Messaged), `contact` (Mobile numbers, WhatsApp links), `selection` (Selection board, Team Sheets, Notify the team), `injuries` (Injuries, Fitness, Concussion timeline, Physio Message), `caps` (Starting caps, Cut-off date, Didn't play, 1st XV caps on Profile, the Player page and Team Sheets).
 
 ## Out of scope for v1
 

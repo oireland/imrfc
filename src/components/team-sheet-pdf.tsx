@@ -1,6 +1,7 @@
 import path from "node:path";
 import { Document, Font, Image, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
 import type { SheetLayout } from "@/features/selection/client";
+import { color, sheetFilename } from "./team-sheet-style";
 
 const assets = path.join(process.cwd(), "src/assets");
 
@@ -15,17 +16,6 @@ Font.register({
     { src: path.join(assets, "fonts/inter-tight-latin-600-normal.woff"), fontWeight: 600 },
   ],
 });
-
-// Theme tokens from SPEC → Look and feel (light).
-const color = {
-  background: "#F5F4F0",
-  card: "#FFFFFF",
-  text: "#111111",
-  muted: "#66645D",
-  line: "#EBE9E3",
-  gold: "#F2C400",
-  navy: "#1F2F55",
-};
 
 const styles = StyleSheet.create({
   page: { padding: 20, fontSize: 10, fontFamily: "Inter Tight", color: color.text, backgroundColor: color.background },
@@ -44,6 +34,7 @@ const styles = StyleSheet.create({
   number: { width: 32 },
   shirt: { width: 16, height: 16, borderRadius: 8, backgroundColor: color.background, textAlign: "center", paddingTop: 3.5, fontSize: 8, fontWeight: 600 },
   name: { flex: 1, fontSize: 10 },
+  caps: { fontSize: 6, verticalAlign: "super", color: color.muted },
   roles: { width: 80 },
   role: { alignSelf: "flex-start", backgroundColor: color.gold, color: color.text, borderRadius: 6, paddingVertical: 1, paddingHorizontal: 6, fontSize: 8, fontWeight: 600 },
   legend: { marginTop: 10, fontSize: 7.5, lineHeight: 1.4, color: color.muted },
@@ -83,7 +74,10 @@ function TeamSheetDocument({ sheet }: { sheet: SheetLayout }) {
                   <View style={styles.number}>
                     <Text style={styles.shirt}>{r.shirt}</Text>
                   </View>
-                  <Text style={styles.name}>{r.name}</Text>
+                  <Text style={styles.name}>
+                    {r.name}
+                    {r.caps ? <Text style={styles.caps}> {r.caps}</Text> : null}
+                  </Text>
                   <View style={styles.roles}>{r.roles ? <Text style={styles.role}>{r.roles}</Text> : null}</View>
                 </View>
               ))}
@@ -100,7 +94,7 @@ export const renderTeamSheetPdf = (sheet: SheetLayout) => renderToBuffer(<TeamSh
 
 /** A team sheet as a downloadable PDF response, named "<title> <date>". */
 export async function pdfResponse(layout: SheetLayout, date: string): Promise<Response> {
-  const filename = `${layout.title} ${date}`.replace(/[^\w ]+/g, "").trim().replace(/ +/g, "-");
+  const filename = sheetFilename(layout.title, date);
   return new Response(new Uint8Array(await renderTeamSheetPdf(layout)), {
     headers: { "Content-Type": "application/pdf", "Content-Disposition": `attachment; filename="${filename}.pdf"`, "Cache-Control": "private, no-store" },
   });

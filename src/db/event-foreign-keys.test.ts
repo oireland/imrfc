@@ -11,6 +11,8 @@ const EXPECTED: [string, string, string][] = [
   ["availability_messaged", "event_id", "a"],
   ["availability_nudge", "event_id", "a"],
   ["availability_reply", "event_id", "a"],
+  ["caps_edit", "event_id", "n"],
+  ["caps_not_played", "event_id", "a"],
   ["duty", "event_id", "a"],
   ["equipment_portion", "last_seen_event_id", "a"],
   ["injury", "event_id", "n"],

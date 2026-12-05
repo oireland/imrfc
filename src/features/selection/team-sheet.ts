@@ -91,6 +91,7 @@ export async function getTeamSheet(
       ? [
           {
             shirt: s.shirt,
+            userId: s.occupant.kind === "player" ? s.occupant.userId : null,
             name: s.occupant.name,
             guest: s.occupant.kind === "guest",
             availability: s.occupant.kind === "player" ? s.occupant.availability : "available",

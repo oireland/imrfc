@@ -13,6 +13,8 @@ import type { Result, Failure } from "@/lib/result";
 
 export { DEFAULT_SHIRTS, fitFor, positionOfShirt, sortForShirt, STARTING_SHIRTS } from "./shirts";
 export type { Candidate, Fit } from "./shirts";
+// The `caps` feature counts Caps from the picked Shirts.
+export { selectionShirt } from "./schema";
 export * from "./team-sheet";
 export * from "./naming";
 export { ROLES, ROLE_NAMES, SINGLE_ROLES, buildSheet, missingFromSheet, rolesText } from "./sheet";

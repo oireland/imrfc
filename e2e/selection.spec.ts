@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 import postgres from "postgres";
 import { TEST_DATABASE_URL } from "./support/test-db";
 import { signIn } from "./support/sign-in";
@@ -67,7 +68,7 @@ test("Committee pick a team on the board: the best fits come first, and a Guest 
 /** Picks show at once but save in the background; "Add a shirt" is disabled until the save is done. */
 const saved = (page: Page) => expect(page.getByRole("button", { name: "Add a shirt" })).toBeEnabled({ timeout: 40_000 });
 
-test("Committee give roles while picking, then see the team sheet and export the PDF", async ({ page }) => {
+test("Committee give roles while picking, then see the team sheet and share it as an image or PDF", async ({ page }) => {
   test.slow();
   const { eventId, lock } = await seedMatch();
   await signIn(page);
@@ -88,6 +89,14 @@ test("Committee give roles while picking, then see the team sheet and export the
   await expect(popup).toContainText("Changing rooms 1.15pm");
   await expect(popup).toContainText(lock);
   await expect(popup.getByRole("cell", { name: "C", exact: true })).toBeVisible();
+
+  // Desktop Chromium can't share files, so the image downloads.
+  const downloading = page.waitForEvent("download");
+  await popup.getByRole("button", { name: "Share image" }).click();
+  const image = await downloading;
+  expect(image.suggestedFilename()).toMatch(/\.png$/);
+  const png = await readFile(await image.path());
+  expect(png.subarray(1, 4).toString()).toBe("PNG");
 
   const pdf = await page.request.get(`/events/${eventId}/team-sheet/pdf`);
   expect(pdf.headers()["content-type"]).toBe("application/pdf");
@@ -128,6 +137,9 @@ test("Committee notify the team: it's on Event detail and Home for the Player, w
 
   const pdf = await page.request.get(`/events/${eventId}/team/pdf`);
   expect(pdf.headers()["content-type"]).toBe("application/pdf");
+  await expect(team.getByRole("button", { name: "Share image" })).toBeVisible();
+  const image = await page.request.get(`/events/${eventId}/team/image`);
+  expect(image.headers()["content-type"]).toBe("image/png");
 
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "You're playing" })).toBeVisible();
