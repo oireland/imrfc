@@ -1,4 +1,5 @@
 import { db } from "@/db/client";
+import { withCaps } from "@/features/caps";
 import { getTeamCard } from "@/features/selection";
 import { pdfResponse } from "@/components/team-sheet-pdf";
 import { requireApprovedUser, viewerOf } from "@/lib/auth/session";
@@ -12,5 +13,5 @@ export async function GET(_request: Request, { params }: RouteContext<"/events/[
   const card = await getTeamCard(db, id, viewerOf(current));
   if (!card) return new Response(null, { status: 404 });
 
-  return pdfResponse(card.layout, card.layout.date);
+  return pdfResponse(await withCaps(db, id, card.layout), card.layout.date);
 }

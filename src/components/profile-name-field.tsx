@@ -7,8 +7,18 @@ import { Label } from "@/components/ui/label";
 import type { Result } from "@/lib/result";
 
 
-/** Profile's name field; saves when you leave it or press Enter, if it changed. */
-export function ProfileNameField({ initialName, save }: { initialName: string; save: (name: string) => Promise<Result> }) {
+/** Profile's name field (and an Admin's, on the Player page); saves when you leave it or press Enter, if it changed. */
+export function ProfileNameField({
+  initialName,
+  save,
+  id = "profile-name",
+  label = "Your name",
+}: {
+  initialName: string;
+  save: (name: string) => Promise<Result>;
+  id?: string;
+  label?: string;
+}) {
   const saved = useRef(initialName);
   const [, startTransition] = useTransition();
 
@@ -38,12 +48,12 @@ export function ProfileNameField({ initialName, save }: { initialName: string; s
         commit(e.currentTarget.elements.namedItem("name") as HTMLInputElement);
       }}
     >
-      <Label htmlFor="profile-name">Your name</Label>
+      <Label htmlFor={id}>{label}</Label>
       {!initialName.trim() && (
         <p className="text-xs text-muted-foreground">Add your name so teammates know who has the equipment.</p>
       )}
       <Input
-        id="profile-name"
+        id={id}
         name="name"
         defaultValue={initialName}
         required

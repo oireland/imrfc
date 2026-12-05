@@ -3,7 +3,7 @@ import { and, asc, desc, eq, gte, inArray, lt, sql } from "drizzle-orm";
 import { event, matchDetails, team } from "./schema";
 import { eventTitle, validateEvent, type NewEvent } from "./rules";
 
-export { event } from "./schema";
+export { event, matchDetails, team } from "./schema";
 export { validateEvent, classifyEvent, eventTitle, trainingTitle, matchTitle, startsAt } from "./rules";
 export {
   createSeries,

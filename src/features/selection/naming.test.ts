@@ -229,10 +229,10 @@ describe("getTeamCard", () => {
     const card = (await getTeamCard(db, eventId, sam, now))!;
     expect(card.label).toBe("1st XV");
     expect(card.layout.title).toBe("IMRFC 1st XV vs Barts");
-    expect(card.layout.rows.map((r) => [r.shirt, r.name])).toEqual([
-      [2, "Sam Patel"],
-      [4, "Jo King"],
-      [5, "Ringer"],
+    expect(card.layout.rows.map((r) => [r.shirt, r.name, r.userId])).toEqual([
+      [2, "Sam Patel", "sam"],
+      [4, "Jo King", "jo"],
+      [5, "Ringer", null],
     ]);
     expect(card.named).toEqual({ at: now, by: "Tom Hale" });
     expect(card.mine).toBe(2);

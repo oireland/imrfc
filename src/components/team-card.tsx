@@ -1,8 +1,9 @@
 import { Download } from "lucide-react";
 import type { TeamCard as Card } from "@/features/selection";
 import { formatDay } from "@/lib/time/format-time";
+import { ShareImageButton } from "@/components/share-image-button";
 
-/** Event detail's Team card: the team as last sent, for everyone signed in, with the PDF. */
+/** Event detail's Team card: the team as last sent, for everyone signed in, with the image and the PDF. */
 export function TeamCard({ card }: { card: Card }) {
   const { layout } = card;
   return (
@@ -42,7 +43,10 @@ export function TeamCard({ card }: { card: Card }) {
               {section.rows.map((row) => (
                 <li key={row.shirt} className="flex items-baseline gap-3 py-1.5">
                   <span className="w-6 text-center font-heading text-lg leading-none">{row.shirt}</span>
-                  <span className="flex-1 font-semibold">{row.name}</span>
+                  <span className="flex-1 font-semibold">
+                    {row.name}
+                    {row.caps && <sup className="ml-0.5 text-[10px] text-muted-foreground">{row.caps}</sup>}
+                  </span>
                   {row.roles && <span className="text-xs text-muted-foreground">{row.roles}</span>}
                 </li>
               ))}
@@ -50,6 +54,7 @@ export function TeamCard({ card }: { card: Card }) {
           </div>
         ))}
         <p className="text-xs text-muted-foreground">{layout.legend}</p>
+        <ShareImageButton href={`/events/${card.eventId}/team/image`} title={layout.title} />
         <a
           href={`/events/${card.eventId}/team/pdf`}
           className="flex h-11 items-center justify-center gap-2 rounded-2xl border border-border text-sm font-semibold"
